@@ -1,0 +1,15 @@
+{
+  "name": "waxpeer-deal-alerts-example",
+  "private": true,
+  "type": "module",
+  "description": "Waxpeer CS2 deal alerts to Telegram or Discord (Node.js)",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node deal-alerts.mjs"
+  },
+  "dependencies": {
+    "socket.io-client": "^4.8.4"
+  }
+}
