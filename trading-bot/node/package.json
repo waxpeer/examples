@@ -1,0 +1,15 @@
+{
+  "name": "waxpeer-trading-bot-example",
+  "private": true,
+  "type": "module",
+  "description": "Waxpeer CS2 trading bot example (Node.js)",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node trading-bot.mjs"
+  },
+  "dependencies": {
+    "socket.io-client": "^4.8.4"
+  }
+}

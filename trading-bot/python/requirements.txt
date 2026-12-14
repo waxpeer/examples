@@ -1,0 +1,2 @@
+python-socketio[client]>=5.19,<6
+requests>=2.34,<3

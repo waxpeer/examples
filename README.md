@@ -1,0 +1,16 @@
+# Waxpeer API examples
+
+Runnable examples for the [Waxpeer API](https://docs.waxpeer.com/get-started), the CS2, Dota 2, Rust and TF2 skin marketplace.
+
+| Example | What it does | Guide |
+|---|---|---|
+| [trading-bot](trading-bot) | CS2 trading and arbitrage bot in Python and Node.js: watches every new listing over Socket.IO, compares it with the market price and buys the ones priced well below it. Dry run by default. | [Build a CS2 trading bot](https://docs.waxpeer.com/trading-bot) |
+
+## Links
+
+- API reference: https://docs.waxpeer.com/get-started
+- Real-time feed (Socket.IO): https://docs.waxpeer.com/socketio
+- Docs index for AI assistants: https://docs.waxpeer.com/llms.txt
+- MCP server for AI assistants: https://docs.waxpeer.com/mcp
+- API key: [waxpeer.com → Profile → Security](https://waxpeer.com/profile/user?tab=security)
+- Support: support@waxpeer.com
