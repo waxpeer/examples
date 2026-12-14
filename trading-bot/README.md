@@ -1,6 +1,6 @@
 # CS2 trading bot
 
-A CS2 skin trading and arbitrage bot on the Waxpeer API, in Python and Node.js. Both versions work the same way:
+A CS2 skin trading and arbitrage bot on the Waxpeer API, in Python, Node.js and Go. All three versions work the same way:
 
 1. Subscribe to the public [Socket.IO feed](https://docs.waxpeer.com/socketio), which pushes every new listing and price change.
 2. Keep the market price of every item name from [`GET /v1/prices`](https://docs.waxpeer.com/api/buy-items/prices), refreshed every two minutes.
@@ -30,11 +30,17 @@ WAXPEER_API_KEY=your_key python trading_bot.py
 cd node
 npm install
 WAXPEER_API_KEY=your_key node trading-bot.mjs
+
+# Go 1.26+
+cd go
+WAXPEER_API_KEY=your_key go run .
 ```
 
 `DRY_RUN=0` makes it buy for real, within the limits at the top of the file: at most $100 per item and $300 per day by default.
 
 ## Settings
+
+The Go version names them in camelCase (`minDiscount`, `maxPriceUSD`, ...).
 
 | Setting | Default | Meaning |
 |---|---|---|
