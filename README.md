@@ -4,7 +4,7 @@ Runnable examples for the [Waxpeer API](https://docs.waxpeer.com/get-started), t
 
 | Example | What it does | Guide |
 |---|---|---|
-| [trading-bot](trading-bot) | CS2 trading and arbitrage bot in Python and Node.js: watches every new listing over Socket.IO, compares it with the market price and buys the ones priced well below it. Dry run by default. | [Build a CS2 trading bot](https://docs.waxpeer.com/trading-bot) |
+| [trading-bot](trading-bot) | CS2 trading and arbitrage bot in Python, Node.js and Go: watches every new listing over Socket.IO, compares it with the market price and buys the ones priced well below it. Dry run by default. | [Build a CS2 trading bot](https://docs.waxpeer.com/trading-bot) |
 
 ## Links
 
