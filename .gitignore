@@ -9,3 +9,5 @@ buy-orders-state.json
 steam-session.json
 seller-state.json
 *.maFile
+prices.csv
+inventory.csv
