@@ -9,6 +9,7 @@ Runnable examples for the [Waxpeer API](https://docs.waxpeer.com/get-started), t
 | [repricer](repricer) | CS2 repricer in Python, Node.js and Go: keeps each of your listings one cent under the cheapest other listing, never below a floor you set. Dry run by default. | [CS2 repricer for your listings](https://docs.waxpeer.com/repricer) |
 | [buy-orders](buy-orders) | CS2 buy-order bot in Python, Node.js and Go: keeps one order per item one price step above the best other order, within your price range. Dry run by default. | [CS2 buy-order bot](https://docs.waxpeer.com/buy-orders) |
 | [selling](selling) | CS2 selling bot in Python and Node.js: keeps your account online over the trade WebSocket and delivers every sale: sends the Steam trade offer, reports it to Waxpeer and confirms it with your maFile. | [CS2 selling bot](https://docs.waxpeer.com/selling-bot) |
+| [prices](prices) | CS2 prices and inventory value in Python, Node.js and Go: exports every item's Waxpeer price to CSV, or values a Steam inventory at Waxpeer and Steam prices. No API key. | [CS2 prices and inventory value](https://docs.waxpeer.com/prices) |
 
 ## Links
 
