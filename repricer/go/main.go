@@ -62,6 +62,7 @@ type Listing struct {
 	ItemID ID     `json:"item_id"`
 	Name   string `json:"name"`
 	Price  int64  `json:"price"`
+	Escrow bool   `json:"escrow"`
 }
 
 var client = &http.Client{Timeout: 30 * time.Second}
@@ -120,11 +121,11 @@ func myListings() ([]Listing, error) {
 // cheapestOthers returns the cheapest listing of each name that is not one of yours.
 func cheapestOthers(names []string, mine map[ID]bool) (map[string]int64, error) {
 	cheapest := map[string]int64{}
-	for i := 0; i < len(names); i += 20 {
+	for i := 0; i < len(names); i += 50 {
 		var data struct {
 			Items []Listing `json:"items"`
 		}
-		params := url.Values{"game": {game}, "names": names[i:min(i+20, len(names))]}
+		params := url.Values{"game": {game}, "names": names[i:min(i+50, len(names))]}
 		if err := api("GET", "/v1/search-items-by-name", params, nil, &data); err != nil {
 			return nil, err
 		}
@@ -162,10 +163,10 @@ func cycle(floors map[ID]int64) error {
 	if err != nil {
 		return err
 	}
-	// Doppler phases share one name but not one price, so the bot leaves them alone.
+	// Doppler phases share one name but not one price. Raising an escrow listing takes more penalty reserve from your balance.
 	var listings []Listing
 	for _, l := range all {
-		if !strings.Contains(l.Name, "Doppler") {
+		if !l.Escrow && !strings.Contains(l.Name, "Doppler") {
 			listings = append(listings, l)
 		}
 	}

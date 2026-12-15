@@ -64,8 +64,8 @@ def my_listings() -> list[dict]:
 def cheapest_others(names: list[str], mine: set[str]) -> dict[str, int]:
     """Cheapest listing of each name that is not one of yours."""
     cheapest: dict[str, int] = {}
-    for i in range(0, len(names), 20):
-        data = api("GET", "/v1/search-items-by-name", {"game": GAME, "names": names[i:i + 20]})
+    for i in range(0, len(names), 50):
+        data = api("GET", "/v1/search-items-by-name", {"game": GAME, "names": names[i:i + 50]})
         for it in data.get("items") or []:
             if str(it["item_id"]) in mine:
                 continue
@@ -88,8 +88,8 @@ def target_price(listing: dict, floor: int, other: int | None) -> int:
 
 
 def cycle(floors: dict[str, int]):
-    # Doppler phases share one name but not one price, so the bot leaves them alone.
-    listings = [it for it in my_listings() if "Doppler" not in it["name"]]
+    # Doppler phases share one name but not one price. Raising an escrow listing takes more penalty reserve from your balance.
+    listings = [it for it in my_listings() if not it.get("escrow") and "Doppler" not in it["name"]]
     listed = {it["item_id"] for it in listings}
     for item_id in list(floors):
         if item_id not in listed:

@@ -54,8 +54,8 @@ async function myListings() {
 // Cheapest listing of each name that is not one of yours.
 async function cheapestOthers(names, mine) {
   const cheapest = new Map();
-  for (let i = 0; i < names.length; i += 20) {
-    const data = await api('GET', '/v1/search-items-by-name', { game: GAME, names: names.slice(i, i + 20) });
+  for (let i = 0; i < names.length; i += 50) {
+    const data = await api('GET', '/v1/search-items-by-name', { game: GAME, names: names.slice(i, i + 50) });
     for (const it of data.items || []) {
       if (mine.has(String(it.item_id))) continue;
       if (!cheapest.has(it.name) || it.price < cheapest.get(it.name)) cheapest.set(it.name, it.price);
@@ -74,8 +74,8 @@ function targetPrice(listing, floor, other) {
 }
 
 async function cycle(floors) {
-  // Doppler phases share one name but not one price, so the bot leaves them alone.
-  const listings = (await myListings()).filter(l => !l.name.includes('Doppler'));
+  // Doppler phases share one name but not one price. Raising an escrow listing takes more penalty reserve from your balance.
+  const listings = (await myListings()).filter(l => !l.escrow && !l.name.includes('Doppler'));
   const listed = new Set(listings.map(l => l.item_id));
   for (const id of Object.keys(floors)) {
     if (!listed.has(id)) delete floors[id];

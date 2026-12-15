@@ -3,7 +3,7 @@
 A bot that keeps each of your listings one cent under the cheapest other listing of the same item, and never lets a price fall below its floor. In Python, Node.js and Go; all three work the same way. Dry run by default: it logs the price changes it would make and changes nothing until you set `DRY_RUN=0`.
 
 1. Read your listings with [`GET /v1/list-items-steam`](https://docs.waxpeer.com/api/sell-items/list-items-steam).
-2. Find the cheapest listing of each name that is not yours with [`GET /v1/search-items-by-name`](https://docs.waxpeer.com/api/buy-items/search-items-by-name), 20 names per request.
+2. Find the cheapest listing of each name that is not yours with [`GET /v1/search-items-by-name`](https://docs.waxpeer.com/api/buy-items/search-items-by-name), 50 names per request.
 3. Aim one cent below it, but never below the floor: 10% under the price the listing had when the bot first saw it, or a price you set per item name. If nobody else sells the item, keep the price. If yours is already the cheapest, the bot raises it to one cent under the next one.
 4. Change the prices with [`POST /v1/edit-items`](https://docs.waxpeer.com/api/sell-items/edit-items), 50 per request, every 150 seconds.
 
@@ -41,9 +41,9 @@ At the top of the file (in Go: `undercutUSD`, `maxDrop`, `floorsUSD`, `checkEver
 | `FLOORS_USD` | empty | A floor in USD by item name; the higher of the two floors wins |
 | `CHECK_EVERY_SEC` | `150` | How often to check |
 
-The floors are kept in `repricer-state.json` in the folder you run the bot from, so a restart does not lower them. A listing you remove leaves the file; list it again and it gets a new floor from its new price. To lower a floor, edit the file or delete it.
+The floors are kept in `repricer-state.json` in the folder you run the bot from, so a restart does not lower them. A listing you remove leaves the file; list it again and it gets a new floor from its new price. To change a floor, edit the file.
 
-Doppler knives are skipped: every phase has the same name and a different price.
+The bot compares listings by name only. A low float or valuable stickers do not count, so set `FLOORS_USD` for items like that. Doppler knives are skipped (every phase has the same name and a different price), and so are escrow listings, where a higher price takes more penalty reserve from your balance.
 
 ## Selling needs more than prices
 
