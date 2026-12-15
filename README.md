@@ -8,6 +8,7 @@ Runnable examples for the [Waxpeer API](https://docs.waxpeer.com/get-started), t
 | [deal-alerts](deal-alerts) | CS2 deal alerts for Telegram and Discord in Python, Node.js and Go: sends the listings that match your rules (name, price, float, phase, sticker, discount to the market) as they appear. No API key. | [CS2 deal alerts for Telegram and Discord](https://docs.waxpeer.com/deal-alerts) |
 | [repricer](repricer) | CS2 repricer in Python, Node.js and Go: keeps each of your listings one cent under the cheapest other listing, never below a floor you set. Dry run by default. | [CS2 repricer for your listings](https://docs.waxpeer.com/repricer) |
 | [buy-orders](buy-orders) | CS2 buy-order bot in Python, Node.js and Go: keeps one order per item one price step above the best other order, within your price range. Dry run by default. | [CS2 buy-order bot](https://docs.waxpeer.com/buy-orders) |
+| [selling](selling) | CS2 selling bot in Python and Node.js: keeps your account online over the trade WebSocket and delivers every sale: sends the Steam trade offer, reports it to Waxpeer and confirms it with your maFile. | [CS2 selling bot](https://docs.waxpeer.com/selling-bot) |
 
 ## Links
 

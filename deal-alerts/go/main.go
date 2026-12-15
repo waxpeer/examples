@@ -14,9 +14,11 @@ import (
 	"math"
 	"net/http"
 	"os"
+	"os/signal"
 	"regexp"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/zishang520/socket.io/clients/engine/v3/transports"
@@ -320,6 +322,9 @@ func decode(args []any, out any) bool {
 }
 
 func main() {
+	// The Socket.IO client catches Ctrl-C for its own cleanup, so the bot has to wait for it too or it never exits.
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
 	a := &Alerts{http: &http.Client{Timeout: 30 * time.Second}, alerted: map[ID]int64{}}
 	if err := a.refreshPrices(); err != nil {
 		log.Fatal(err)
@@ -358,5 +363,6 @@ func main() {
 			a.onRemoved(item.ItemID)
 		}
 	})
-	select {}
+	<-stop
+	client.Disconnect()
 }

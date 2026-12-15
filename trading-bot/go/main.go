@@ -16,9 +16,11 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"os/signal"
 	"strconv"
 	"strings"
 	"sync/atomic"
+	"syscall"
 	"time"
 
 	"github.com/zishang520/socket.io/clients/engine/v3/transports"
@@ -92,7 +94,7 @@ type Availability struct {
 type BuyResult struct {
 	Success bool   `json:"success"`
 	Msg     string `json:"msg"`
-	ID      any    `json:"id"`
+	ID      ID     `json:"id"`
 	Price   int64  `json:"price"`
 }
 
@@ -417,6 +419,9 @@ func decodeListing(args []any) (Listing, bool) {
 }
 
 func main() {
+	// The Socket.IO client catches Ctrl-C for its own cleanup, so the bot has to wait for it too or it never exits.
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
 	log.SetFlags(log.LstdFlags)
 	if apiKey == "" {
 		log.Fatal("Set WAXPEER_API_KEY (waxpeer.com > Profile > Security)")
@@ -448,5 +453,6 @@ func main() {
 	}
 	client.On("new", onEvent)
 	client.On("update", onEvent) // price drops arrive as updates
-	select {}
+	<-stop
+	client.Disconnect()
 }

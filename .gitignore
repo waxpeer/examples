@@ -6,3 +6,6 @@ __pycache__/
 .claude/
 repricer-state.json
 buy-orders-state.json
+steam-session.json
+seller-state.json
+*.maFile
