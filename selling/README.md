@@ -4,7 +4,7 @@ A bot that keeps your Steam account online on Waxpeer and delivers every item yo
 
 1. Sign in to Steam once with your password and a Steam Guard code from your maFile, and keep the refresh token in `steam-session.json`. Later runs start from that file and need no password.
 2. Turn the refresh token into a Steam web session. Its access token lives 24 hours; the bot gets a new one 2 hours before the end.
-3. Connect to the trade WebSocket `wss://wssex.waxpeer.com` and send `auth` with your API key and the Steam access token. That puts you online.
+3. Connect to the trade WebSocket `wss://wssex.waxpeer.com` and send `auth` with your API key and the Steam access token. The bot also gives the token to [`POST /v1/user/steam-token`](https://docs.waxpeer.com/api/user/steam-token) after every renewal and once an hour. That puts you online.
 4. For every `send-trade` job: send the offer exactly as Waxpeer describes it, answer the job with the offer id, report it with [`POST /v1/steam-trade`](https://docs.waxpeer.com/api/sell-items/steam-trade), and confirm it only when Waxpeer answers `success`.
 
 The step-by-step walkthrough is the guide [CS2 selling bot](https://docs.waxpeer.com/selling-bot).

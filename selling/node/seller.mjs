@@ -62,21 +62,45 @@ async function signIn() {
     steamGuardCode: SteamTotp.generateAuthCode(MAFILE.shared_secret),
   });
   if (started.actionRequired) {
-    log('Steam asks for', started.validActions.map(a => EAuthSessionGuardType[a.type]).join(', '), '- sending a fresh Guard code');
+    // Steam did not take the code sent with the password. A code works once, so wait for the next one.
+    log('Steam asks for', started.validActions.map(a => EAuthSessionGuardType[a.type]).join(', '));
+    await sleep((31 - (Date.now() / 1000) % 30) * 1000);
     await steam.submitSteamGuardCode(SteamTotp.generateAuthCode(MAFILE.shared_secret));
   }
   await done;
+  saveSession();
+  log('signed in to Steam');
+}
+
+function saveSession() {
   writeFileSync(SESSION_FILE, JSON.stringify({ refreshToken: steam.refreshToken }));
   chmodSync(SESSION_FILE, 0o600);
-  log('signed in to Steam as', MAFILE.account_name);
+}
+
+// The token part of a "steamid||token" cookie, for one domain when given.
+function cookieToken(cookies, name, domain) {
+  const cookie = cookies.find(c => c.startsWith(name + '=') && (!domain || c.includes('Domain=' + domain)));
+  return cookie && decodeURIComponent(cookie.split(';')[0].slice(name.length + 1)).split('||')[1];
 }
 
 async function renewSteamSession() {
   const cookies = await steam.getWebCookies();
   await promisify(offers.setCookies.bind(offers))(cookies);
-  accessToken = offers.accessToken;
+  accessToken = cookieToken(cookies, 'steamLoginSecure', 'steamcommunity.com');
   accessExpires = JSON.parse(Buffer.from(accessToken.split('.')[1], 'base64url')).exp * 1000;
+  const renewed = cookieToken(cookies, 'steamRefresh_steam');
+  if (renewed && renewed !== steam.refreshToken) { // Steam may move the session to a new refresh token
+    steam.refreshToken = renewed;
+    saveSession();
+  }
   log('Steam session ready until', new Date(accessExpires).toISOString());
+  await sendSteamToken();
+}
+
+// Going online also needs the access token at POST /v1/user/steam-token, in base64, once an hour.
+async function sendSteamToken() {
+  const r = await api('POST', '/v1/user/steam-token', { token: Buffer.from(accessToken).toString('base64') });
+  if (!r.success) log('Waxpeer did not take the Steam token:', r.msg);
 }
 
 // Waxpeer: the trade WebSocket keeps you online and sends a send-trade job for every sale.
@@ -147,7 +171,7 @@ async function sendTrade(ws, messageId, job) {
     log('refused a job that is not a plain sale:', waxid);
     return;
   }
-  if (parseTime(job.send_until) - parseTime(job.now) < 60_000) {
+  if (parseTime(job.send_until) - (job.now ? parseTime(job.now) : Date.now()) < 60_000) {
     reply(ws, messageId, { status: 400, value: 'too late to send', error: true });
     return;
   }
@@ -161,8 +185,11 @@ async function sendTrade(ws, messageId, job) {
   try {
     status = await promisify(offer.send.bind(offer))();
   } catch (err) {
-    if (err.eresult) delete state[waxid]; // Steam refused it: no offer exists, a later job may try again
+    // Timeout (16), ServiceUnavailable (20) and network errors leave it open whether Steam made the offer.
+    const refused = (err.eresult && ![16, 20].includes(err.eresult)) || /not logged in/i.test(err.message);
+    if (refused) delete state[waxid]; // no offer exists, a later job may try again
     saveState();
+    if (/not logged in/i.test(err.message)) renewSteamSession().catch(e => log('Steam session renewal failed:', e.message));
     reply(ws, messageId, { status: 502, value: err.message, error: true });
     log('Steam did not send the offer for', waxid + ':', err.message);
     return;
@@ -179,10 +206,7 @@ async function reportOffer(waxid, offerId, needsConfirmation) {
   for (let attempt = 0; attempt < 5; attempt++) {
     const r = await api('POST', '/v1/steam-trade', { waxid, tradeid: offerId }).catch(err => ({ msg: err.message }));
     if (r.success) {
-      if (needsConfirmation) {
-        await promisify(community.acceptConfirmationForObject.bind(community))(MAFILE.identity_secret, offerId);
-        log('confirmed offer', offerId);
-      }
+      if (needsConfirmation) await confirmOffer(offerId);
       return;
     }
     if (/already have created offer/i.test(r.msg || '')) {
@@ -194,6 +218,20 @@ async function reportOffer(waxid, offerId, needsConfirmation) {
     await sleep(3000);
   }
   log('offer', offerId, 'stays unconfirmed: Waxpeer never took it');
+}
+
+async function confirmOffer(offerId) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      await promisify(community.acceptConfirmationForObject.bind(community))(MAFILE.identity_secret, offerId);
+      log('confirmed offer', offerId);
+      return;
+    } catch (err) {
+      log('confirmation of', offerId, 'failed:', err.message);
+      await sleep(5000);
+    }
+  }
+  log('confirm offer', offerId, 'in the Steam app before the deadline');
 }
 
 async function cancelOffer(offerId) {
@@ -209,11 +247,13 @@ async function main() {
   await signIn();
   await renewSteamSession();
   connect();
-  for (;;) {
+  for (let minute = 1; ; minute++) {
     await sleep(60_000);
     if (accessExpires - Date.now() < RENEW_BEFORE_SEC * 1000) {
       await renewSteamSession().catch(err => log('Steam session renewal failed:', err.message));
       socket?.close(); // reconnect with the new token
+    } else if (minute % 60 === 0) {
+      await sendSteamToken().catch(err => log('steam-token:', err.message));
     }
   }
 }
