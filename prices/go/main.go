@@ -119,6 +119,8 @@ func steamInventory(steamID string) (map[string]int64, error) {
 			return nil, err
 		case status == http.StatusForbidden:
 			return nil, errors.New("Steam says the inventory is private: set it to public in the Steam privacy settings")
+		case status == http.StatusUnauthorized:
+			return nil, errors.New("Steam has no inventory for this game on that account: it has no items in it")
 		case status == http.StatusTooManyRequests:
 			return nil, errors.New("Steam rate limit: try again in a few minutes")
 		case status != http.StatusOK:

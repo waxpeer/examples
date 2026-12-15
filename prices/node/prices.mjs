@@ -40,9 +40,10 @@ async function steamInventory(steamId) {
       await sleep(wait * 1000);
     }
     if (res.status === 403) fail('Steam says the inventory is private: set it to public in the Steam privacy settings');
+    if (res.status === 401) fail('Steam has no inventory for this game on that account: it has no items in it');
     if (res.status === 429) fail('Steam rate limit: try again in a few minutes');
     if (!res.ok) throw new Error(`Steam inventory: HTTP ${res.status}`);
-    const page = (await res.json()) || {}; // Steam answers null for some empty inventories
+    const page = (await res.json()) || {};
     const names = new Map();
     for (const d of page.descriptions || []) {
       if (d.marketable) names.set(`${d.classid}_${d.instanceid}`, d.market_hash_name);

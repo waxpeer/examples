@@ -47,10 +47,12 @@ def steam_inventory(steam_id: str) -> Counter:
             time.sleep(wait)
         if r.status_code == 403:
             sys.exit("Steam says the inventory is private: set it to public in the Steam privacy settings")
+        if r.status_code == 401:
+            sys.exit("Steam has no inventory for this game on that account: it has no items in it")
         if r.status_code == 429:
             sys.exit("Steam rate limit: try again in a few minutes")
         r.raise_for_status()
-        page = r.json() or {}  # Steam answers null for some empty inventories
+        page = r.json() or {}
         names = {
             (d["classid"], d["instanceid"]): d["market_hash_name"]
             for d in page.get("descriptions") or []
